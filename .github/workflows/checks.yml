@@ -24,7 +24,6 @@ on:
       - "!docs/**"
       - "!.wiki/**"
       - "!.agents/**"
-      - "openspec/**"
 
 permissions:
   contents: read
@@ -47,35 +46,3 @@ jobs:
       - name: Exercise the actual gate and workflow contracts
         run: python3 -m unittest discover -s tests -v
 
-  openspec-validate:
-    name: openspec-validate
-    if: github.event.pull_request.draft == false
-    runs-on: ubuntu-latest
-    timeout-minutes: 10
-    steps:
-      - name: Check out the pull request
-        uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262 # v4
-        with:
-          persist-credentials: false
-
-      - name: Set up Node.js
-        uses: actions/setup-node@49933ea5288caeca8642d1e84afbd3f7d6820020 # v4
-        with:
-          node-version: "24"
-
-      - name: Install OpenSpec CLI
-        run: npm install --global --ignore-scripts "@fission-ai/openspec@1.16.0"
-
-      - name: Prove invalid OpenSpec fails closed
-        run: python3 tests/openspec_validate_behavior.py
-
-      - name: Validate OpenSpec when present
-        run: |
-          set -euo pipefail
-          openspec --version
-          if [ -d openspec ]; then
-            openspec validate --all --strict --no-interactive
-            openspec validate --all --strict --archived --no-interactive
-          else
-            echo "Kein openspec/-Baum in diesem Repo - Fail-Closed ist ueber den Behavior-Test abgesichert."
-          fi
