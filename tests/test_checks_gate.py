@@ -30,7 +30,7 @@ def on_block() -> str:
 
 class TestChecksGate(unittest.TestCase):
     def test_exact_check_contexts(self):
-        for job, context in (("test", "test"), ("openspec-validate", "openspec-validate")):
+        for job, context in (("test", "test"),):
             block = job_block(job)
             self.assertRegex(block, rf"(?m)^    name: {context}$")
             self.assertNotRegex(block, r"(?m)^    uses:")
@@ -41,26 +41,23 @@ class TestChecksGate(unittest.TestCase):
         self.assertIn("branches: [develop]", on)
         self.assertIn("ready_for_review", on)
         self.assertNotRegex(on, r"(?m)^  (push|schedule|issues|issue_comment):")
-        for job in ("test", "openspec-validate"):
+        for job in ("test",):
             self.assertIn(
                 "if: github.event.pull_request.draft == false",
                 job_block(job),
             )
 
-    def test_path_filters_docs_skipped_openspec_reincluded(self):
+    def test_path_filters_docs_skipped(self):
         on = on_block()
         self.assertIn('- "**"', on)
         self.assertIn('- "!**/*.md"', on)
         self.assertIn('- "!docs/**"', on)
         self.assertIn('- "!.wiki/**"', on)
         self.assertIn('- "!.agents/**"', on)
-        self.assertIn('- "openspec/**"', on)
+        self.assertNotIn("openspec/**", on)
         self.assertNotIn("paths-ignore:", TEXT)
 
-    def test_openspec_validate_is_fail_closed(self):
-        block = job_block("openspec-validate")
-        self.assertIn("openspec_validate_behavior.py", block)
-        self.assertIn("openspec validate --all --strict", block)
+    def test_no_continue_on_error_or_or_true(self):
         self.assertNotIn("continue-on-error", TEXT)
         self.assertNotRegex(TEXT, r"\|\| true")
 
@@ -71,7 +68,7 @@ class TestChecksGate(unittest.TestCase):
     def test_concurrency_and_timeouts(self):
         self.assertRegex(TEXT, r"(?m)^concurrency:")
         self.assertIn("cancel-in-progress: true", TEXT)
-        for job in ("test", "openspec-validate"):
+        for job in ("test",):
             block = job_block(job)
             self.assertIn("runs-on: ubuntu-latest", block)
             self.assertRegex(block, r"timeout-minutes: \d+")
