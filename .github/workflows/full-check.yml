@@ -117,8 +117,6 @@ jobs:
         uses: actions/setup-node@49933ea5288caeca8642d1e84afbd3f7d6820020 # v4
         with:
           node-version: ${{ inputs.node-version }}
-          cache: npm
-          cache-dependency-path: ${{ format('{0}/package-lock.json', inputs.working-directory) }}
 
       - name: Set up Java
         if: ${{ inputs.stack == 'java-gradle' || inputs.java-version != '' }}
@@ -126,16 +124,12 @@ jobs:
         with:
           distribution: temurin
           java-version: ${{ inputs.java-version }}
-          cache: gradle
-
       - name: Set up Flutter
         if: ${{ inputs.stack == 'flutter' || inputs.flutter-version != '' }}
         uses: subosito/flutter-action@1a449444c387b1966244ae4d4f8c696479add0b2 # v2.23.0
         with:
           flutter-version: ${{ inputs.flutter-version }}
-          cache: true
-          pub-cache: "true"
-
+          cache: false
       - name: Set up PHP
         if: ${{ inputs.stack == 'php' || inputs.php-version != '' }}
         uses: shivammathur/setup-php@eb7c497e18156a6bbabfef1d3a82760b9eda3962 # v2
@@ -143,14 +137,6 @@ jobs:
           php-version: ${{ inputs.php-version }}
           coverage: none
           extensions: sqlite3, pdo_sqlite
-
-      - name: Cache Composer vendor
-        if: ${{ inputs.stack == 'php' || inputs.php-version != '' }}
-        uses: actions/cache@0057852bfaa89a56745cba8c7296529d2fc39830 # v4
-        with:
-          path: ${{ format('{0}/vendor', inputs.working-directory) }}
-          key: composer-${{ runner.os }}-${{ hashFiles(format('{0}/composer.lock', inputs.working-directory)) }}
-          restore-keys: composer-${{ runner.os }}-
 
       - name: Install
         if: ${{ inputs.install-cmd != '' }}
