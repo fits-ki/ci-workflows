@@ -48,8 +48,9 @@ class TestSharedTemplates(unittest.TestCase):
         self.assertIn("default: 15", text)
         for cmd in ("install-cmd", "lint-cmd", "typecheck-cmd", "test-cmd"):
             self.assertIn("inputs." + cmd + " != ''", text)
-        self.assertIn("cache: npm", text)
-        self.assertIn("cache: gradle", text)
+        self.assertNotIn("cache: npm", text)
+        self.assertNotIn("cache: gradle", text)
+        self.assertNotIn("actions/cache@", text)
         self.assertIn("extensions: sqlite3, pdo_sqlite", text)
 
     def test_full_check_is_ubuntu_and_has_build_and_e2e(self):
